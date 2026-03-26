@@ -1,0 +1,43 @@
+﻿@page "/departments"
+@using EmployeeUI.Models
+@inject HttpClient Http
+
+<h3>Departments</h3>
+
+@if (departments == null)
+{
+    <p>Loading...</p>
+}
+else if (departments.Count == 0)
+{
+    <p>No departments found.</p>
+}
+else
+{
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var dept in departments)
+            {
+                <tr>
+                    <td>@dept.Id</td>
+                    <td>@dept.Name</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<Department>? departments;
+
+    protected override async Task OnInitializedAsync()
+    {
+        departments = await Http.GetFromJsonAsync<List<Department>>("api/departments");
+    }
+}

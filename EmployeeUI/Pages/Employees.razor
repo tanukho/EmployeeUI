@@ -1,0 +1,59 @@
+﻿@page "/employees"
+@using EmployeeUI.Models
+@inject HttpClient Http
+
+<h3>Employees</h3>
+
+<!-- Search box -->
+<input @bind="searchTerm"
+       @bind:event="oninput"
+       placeholder="Search by name..." />
+
+@if (employees == null)
+{
+    <p>Loading...</p>
+}
+else if (!FilteredEmployees.Any())
+{
+    <p>No employees found.</p>
+}
+else
+{
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Salary</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var emp in FilteredEmployees)
+            {
+                <tr>
+                    <td>@emp.Id</td>
+                    <td>@emp.Name</td>
+                    <td>@(emp.Department?.Name ?? "N/A")</td>
+                    <td>₹@emp.Salary</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<Employee>? employees;
+    private string searchTerm = "";
+
+    private List<Employee> FilteredEmployees =>
+        employees?.Where(e =>
+            e.Name.Contains(searchTerm,
+            StringComparison.OrdinalIgnoreCase))
+            .ToList() ?? new List<Employee>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        employees = await Http.GetFromJsonAsync<List<Employee>>("api/employees");
+    }
+}
